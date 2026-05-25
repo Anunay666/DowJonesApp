@@ -1,0 +1,76 @@
+/* 
+   Dark Theme for live data visualization 
+   Prioritizing high contrast, vibrant green, and smooth aesthetics
+*/
+
+.root {
+    -fx-background-color: #121212;
+    -fx-font-family: 'Inter', 'Roboto', 'Helvetica Neue', sans-serif;
+}
+
+.chart-title {
+    -fx-text-fill: #E0E0E0;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-padding: 20px;
+}
+
+/* Axis styles */
+.axis {
+    -fx-tick-label-fill: #9E9E9E;
+    -fx-font-size: 11px;
+}
+.axis .axis-label {
+    -fx-text-fill: #BDBDBD;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+.axis-tick-mark {
+    -fx-stroke: transparent; /* hide tick marks, keep labels */
+}
+.axis:bottom {
+    -fx-border-color: transparent transparent transparent transparent;
+}
+
+/* Plot area and grid lines */
+.chart-plot-background {
+    -fx-background-color: #18181A;
+    -fx-background-radius: 8px;
+}
+.chart-vertical-grid-lines {
+    -fx-stroke: #2C2C2E;
+    -fx-stroke-dash-array: 5 5;
+}
+.chart-horizontal-grid-lines {
+    -fx-stroke: #2C2C2E;
+    -fx-stroke-dash-array: 5 5;
+}
+
+/* Legend styling */
+.chart-legend {
+    -fx-background-color: transparent;
+    -fx-text-fill: #E0E0E0;
+    -fx-padding: 10px;
+}
+.chart-legend-item {
+    -fx-text-fill: #E0E0E0;
+}
+
+/* Line series styling: vibrant neon green for stock price */
+.chart-series-line {
+    -fx-stroke: #00E676; /* vibrant green */
+    -fx-stroke-width: 3px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 230, 118, 0.4), 10, 0, 0, 0); /* Green glowing effect */
+}
+
+/* Hidden line symbols (dots) to make it look sleek */
+.chart-line-symbol {
+    -fx-background-color: #00E676, #121212;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 5px;
+    -fx-padding: 3px;
+}
+.chart-line-symbol:hover {
+    -fx-background-color: #00FF88, #00FF88;
+    -fx-padding: 5px;
+}
