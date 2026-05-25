@@ -1,56 +1,94 @@
-# Dow Jones Live Tracker
+<div align="center">
 
-A real-time desktop application that streams live Dow Jones Industrial Average (DJIA) prices and renders them as a continuously updating line chart.
+# 📈 Dow Jones Live Tracker
+
+**A real-time desktop application streaming live DJIA prices with a continuously updating line chart.**
+
+![Java](https://img.shields.io/badge/Java-21-007396?style=for-the-badge&logo=openjdk&logoColor=white)
+![JavaFX](https://img.shields.io/badge/JavaFX-21-blue?style=for-the-badge&logo=java&logoColor=white)
+![Gradle](https://img.shields.io/badge/Gradle-9.4.1-02303A?style=for-the-badge&logo=gradle&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge)
+
+</div>
 
 ---
 
-## Overview
+## What It Does
 
-The app polls the Yahoo Finance API every **5 seconds**, stores the last **20 data points** in a sliding window queue, and pushes chart updates onto the JavaFX Application Thread — giving you a clean, always-current view of DJIA price movement without any browser overhead.
+The app connects to the **Yahoo Finance API** every **5 seconds**, maintains a **sliding window of the last 20 price points**, and renders them as a live-updating line chart — all inside a sleek dark-themed desktop window built with JavaFX.
+
+No browser. No refresh button. Just live market data.
 
 ---
 
 ## Features
 
-- Live DJIA price feed via Yahoo Finance (`^DJI`)
-- Auto-refreshing line chart — no manual reload needed
-- Sliding window of the last 20 data points to keep the chart readable
-- Dark-themed UI with custom CSS styling
-- Graceful shutdown: background executor is cleanly stopped when the window closes
+- **Live DJIA feed** — polls Yahoo Finance's `^DJI` endpoint every 5 seconds
+- **Sliding window queue** — always displays the most recent 20 data points for a clean, focused view
+- **Thread-safe UI updates** — background executor and `Platform.runLater()` keep the JavaFX thread clean
+- **Dark-themed interface** — custom CSS styling for a modern look
+- **Graceful shutdown** — executor service is cleanly terminated on window close
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Language | Java 21 |
-| UI Framework | JavaFX 21 |
-| Build Tool | Gradle 9.4.1 |
-| Data Source | Yahoo Finance API (HTTP/JSON) |
-| Testing | JUnit Jupiter 5 |
-
----
-
-## Prerequisites
-
-- **Java 21** (JDK) — [Download](https://adoptium.net/)
-- **Gradle** is bundled via the Gradle Wrapper (`./gradlew`) — no separate install needed
+| | Technology | Purpose |
+|---|---|---|
+| **Language** | Java 21 | Core application logic |
+| **UI** | JavaFX 21 | Desktop GUI & charting |
+| **Build** | Gradle 9.4.1 (Wrapper) | Dependency management & build |
+| **Data Source** | Yahoo Finance API | Live DJIA price feed |
+| **Concurrency** | `ScheduledExecutorService` | Background polling thread |
+| **Testing** | JUnit Jupiter 5 | Unit test framework |
 
 ---
 
 ## Getting Started
 
+### Prerequisites
+
+- **Java 21 JDK** — [Download from Adoptium](https://adoptium.net/)
+- No other installs needed — Gradle is bundled via the wrapper
+
+### Run Locally
+
 ```bash
-# Clone the repository
+# 1. Clone the repository
 git clone https://github.com/Anunay666/DowJonesApp.git
 cd DowJonesApp
 
-# Build and run
+# 2. Build and launch
 ./gradlew run
 ```
 
-The application window will open immediately and begin fetching live data.
+The application window opens immediately and starts streaming live data.
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    JavaFX UI Thread                      │
+│                                                         │
+│   LineChart  ◄──── Platform.runLater() ◄──────────┐    │
+└─────────────────────────────────────────────────────────┘
+                                                     │
+┌─────────────────────────────────────────────────────────┐
+│             ScheduledExecutorService (5s interval)       │
+│                                                         │
+│   fetchDJIAPrice()  ──►  StockRecord  ──►  Queue[20]  ──┘
+│        │
+│   Yahoo Finance API (HTTP GET → JSON parse)             │
+└─────────────────────────────────────────────────────────┘
+```
+
+1. A background thread fires every **5 seconds**
+2. `fetchDJIAPrice()` hits the Yahoo Finance v8 endpoint and extracts `regularMarketPrice`
+3. The result is wrapped in a `StockRecord` (timestamp + price) and added to a capped queue
+4. `Platform.runLater()` safely pushes the updated data series onto the JavaFX Application Thread
 
 ---
 
@@ -59,27 +97,27 @@ The application window will open immediately and begin fetching live data.
 ```
 DowJonesApp/
 ├── app/
-│   ├── build.gradle                        # App-level Gradle config
+│   ├── build.gradle
 │   └── src/main/
-│       ├── java/org/example/App.java       # Main application entry point
-│       └── resources/style.css             # Custom dark-theme stylesheet
-├── gradle/
-│   └── wrapper/                            # Gradle wrapper files
+│       ├── java/org/example/
+│       │   └── App.java              # Application entry point + all core logic
+│       └── resources/
+│           └── style.css             # Dark-theme stylesheet
+├── gradle/wrapper/                   # Bundled Gradle wrapper
 ├── settings.gradle
 └── gradle.properties
 ```
 
 ---
 
-## How It Works
-
-1. A `ScheduledExecutorService` fires every 5 seconds on a background thread.
-2. Each tick calls `fetchDJIAPrice()`, which hits the Yahoo Finance v8 chart endpoint and parses `regularMarketPrice` from the JSON response.
-3. The result is wrapped in a `StockRecord` (timestamp + price) and pushed into a `LinkedList`-backed queue capped at 20 entries.
-4. `Platform.runLater()` marshals the chart update back onto the JavaFX Application Thread, keeping UI rendering thread-safe.
-
----
-
 ## License
 
 This project is open source and available under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+
+Built by [Anunay Dingari](https://github.com/Anunay666)
+
+</div>
